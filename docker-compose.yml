@@ -1,0 +1,25 @@
+services:
+  eureka-server:
+    build: { context: ., dockerfile: eureka-server/Dockerfile }
+    ports: ["8761:8761"]
+  auth-service:
+    build: { context: ., dockerfile: auth-service/Dockerfile }
+    environment: { EUREKA_URL: http://eureka-server:8761/eureka/ }
+    depends_on: [eureka-server]
+  room-service:
+    build: { context: ., dockerfile: room-service/Dockerfile }
+    environment: { EUREKA_URL: http://eureka-server:8761/eureka/ }
+    depends_on: [eureka-server]
+  payment-service:
+    build: { context: ., dockerfile: payment-service/Dockerfile }
+    environment: { EUREKA_URL: http://eureka-server:8761/eureka/ }
+    depends_on: [eureka-server]
+  booking-service:
+    build: { context: ., dockerfile: booking-service/Dockerfile }
+    environment: { EUREKA_URL: http://eureka-server:8761/eureka/ }
+    depends_on: [eureka-server, room-service, payment-service]
+  api-gateway:
+    build: { context: ., dockerfile: api-gateway/Dockerfile }
+    environment: { EUREKA_URL: http://eureka-server:8761/eureka/ }
+    depends_on: [eureka-server, auth-service, room-service, booking-service, payment-service]
+    ports: ["8080:8080"]
